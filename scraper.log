@@ -12,3 +12,8 @@
 2025-09-07 00:26:08,982 - INFO - Registered font 'DejaVuSans' from /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
 2025-09-07 00:26:08,982 - INFO - Generating PDF report: contest_report.pdf
 2025-09-07 00:26:08,995 - INFO - PDF report created successfully: contest_report.pdf
+2025-09-23 23:02:26,361 - INFO - Setting up the web driver...
+2025-09-23 23:02:29,997 - INFO - patching driver executable /home/sword/.local/share/undetected_chromedriver/undetected_chromedriver
+2025-09-23 23:02:31,828 - INFO - Attempting to log in as 'Saif_Ahmed008'...
+2025-09-23 23:02:39,796 - ERROR - An unexpected error occurred during login: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2025-09-23 23:02:39,946 - INFO - Web driver quit.

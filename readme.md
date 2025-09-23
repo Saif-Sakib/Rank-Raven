@@ -1,104 +1,98 @@
-RankRaven: Codeforces Contest Reporter
-!(https://www.google.com/search?q=https://i.imgur.com/8aZ3V2g.png)
+# RankRaven: Codeforces Contest Reporter
 
-RankRaven is a Python script that automates the process of generating performance reports for a list of Codeforces users. It logs in, scrapes recent contest data, correlates it with local student information, and produces a professional, styled PDF report perfect for tracking progress.
+RankRaven is a Python script that generates performance reports for a list of Codeforces users. It logs in, scrapes recent contest data, correlates it with local student information from `info.html`, and produces a professional, styled PDF report.
 
-Features
-Automated Login: Securely logs into Codeforces using your credentials.
+Important: the script opens a visible Chrome window by default. Headless mode tends to trigger bot detection on Codeforces. Keep the browser visible so you can pass any checks if they appear.
 
-User Scraping: Fetches a list of users from a specified Codeforces list.
+## Features
 
-Contest Fetching: Gathers data on all contests finished in the last 30 days.
+- Login to Codeforces using your credentials
+- Scrape a specified Codeforces user list for handles
+- Fetch contests finished in the last 30 days (configurable in code)
+- Count solved problems per user per contest via the Codeforces API
+- Merge results with student levels from a local `info.html`
+- Generate a multi-page, styled PDF (title page, summary, per-level details)
+- Real-time progress indicator and robust logging to `scraper.log`
 
-Performance Analysis: Counts the number of solved problems for each user in recent contests.
+## Requirements
 
-Local Data Integration: Merges scraped data with student levels from a local info.html file.
+- Python 3.7+
+- Google Chrome installed
+- Python packages listed in `req.txt`
 
-Styled PDF Reports: Generates a multi-page PDF with a title page, summary table, and detailed breakdowns by level.
+Install dependencies:
 
-User-Friendly: Provides a real-time progress bar during data fetching.
+```bash
+pip install -r req.txt
+```
 
-Robust Logging: Creates a scraper.log file to help with debugging any issues.
+## Configuration
 
-Requirements
-Python 3.7+
+Open `rankraven.py` and adjust these constants if needed:
 
-Google Chrome browser installed
+- `CODEFORCES_HANDLE`: your Codeforces handle (used for login)
+- `USER_LIST_URL`: URL of the Codeforces user list to track
+- `HTML_INFO_FILE`: local file with student info (default: `info.html`)
+- `OUTPUT_PDF_FILE`: output PDF name (default: `contest_report.pdf`)
+- `DAYS_TO_FETCH`: number of days to look back for contests (default: 30)
 
-The Python packages listed in requirements.txt.
+You'll be prompted for your Codeforces password securely in the terminal when you run the script.
 
-Setup and Installation
-Clone the repository or download the files.
+## Usage
 
-Install the required Python packages:
-Open your terminal or command prompt and run:
+1. Place `info.html` next to `rankraven.py` and ensure it follows the format below.
+2. Run the script:
 
-pip install -r requirements.txt
-
-Configuration
-Before running the script, you may need to configure a few settings inside rankraven.py:
-
-Codeforces Credentials:
-
-CODEFORCES_HANDLE: Set this to your Codeforces username.
-
-You will be prompted to enter your password securely in the terminal when you run the script.
-
-User List:
-
-USER_LIST_URL: The URL of the Codeforces list containing the users you want to track.
-
-Student Info File:
-
-HTML_INFO_FILE: The name of the local HTML file containing student data. Defaults to info.html.
-
-Usage
-Prepare your info.html file.
-Make sure the info.html file is in the same directory as the script and is formatted correctly (see below).
-
-Run the script from your terminal:
-
+```bash
 python3 rankraven.py
+```
 
-Enter your password when prompted.
+3. Enter your password when prompted.
+4. A Chrome window will open; allow it to complete login and scraping.
+5. The report will be generated at `contest_report.pdf`.
 
-The script will then log in, fetch the data (showing a progress bar), and generate the report.
+## `info.html` format
 
-Input File: info.html
-The script requires an info.html file to map Codeforces handles to student levels. This file should contain an HTML table where:
+`info.html` must contain an HTML table. The parser expects:
 
-Column 6 (index 5) contains the student's level.
+- Column 6 (index 5) = Student Level (integer)
+- Column 8 (index 7) = Codeforces handle or profile URL
 
-Column 8 (index 7) contains the student's Codeforces handle.
+Notes:
 
-The script is designed to skip the first two header rows of the table.
+- The first two header rows are skipped.
+- If the handle is a full URL, the script extracts the username from it.
 
-Example Table Row:
+Example row snippet:
 
+```html
 <tr>
   <td>...</td>
   <td>...</td>
   <td>...</td>
   <td>...</td>
   <td>...</td>
-  <td>1</td> <!-- Level in Column 6 -->
+  <td>1</td>        <!-- Level in Column 6 -->
   <td>...</td>
-  <td>student_handle</td> <!-- Handle in Column 8 -->
-  <td>...</td>
+  <td>student_handle</td> <!-- Or a full profile URL -->
 </tr>
+```
 
-Output Files
-contest_report.pdf: The final, styled PDF report.
+## Output
 
-scraper.log: A log file containing detailed information about the script's execution, useful for debugging.
+- `contest_report.pdf` — styled report (summary + detailed breakdown)
+- `scraper.log` — execution logs for debugging
+- `debug_screenshots/` — screenshots saved on failures (e.g., `login_failure.png`)
 
-debug_screenshots/: A directory created to store screenshots if the script encounters errors during login or user list fetching.
+## Headless vs non-headless
 
-Troubleshooting
-Slow Web Driver Setup: The first time you run the script, undetected-chromedriver may take a minute or two to download and patch the correct driver for your version of Chrome. Subsequent runs will be much faster.
+Headless mode is not recommended here because we need to verify bot detection; non-headless is the default and more reliable. Keep the browser visible to solve any challenges if they appear.
 
-Login Failure: If login fails, a screenshot named login_failure.png will be saved in the debug_screenshots directory. This can help diagnose the issue.
+## Troubleshooting
 
-Missing Libraries: If you see an ImportError, make sure you have installed all the packages from requirements.txt.
+- First run is slow: `undetected-chromedriver` may download/patch a driver; later runs are faster.
+- Login failed: Check `debug_screenshots/login_failure.png`. Ensure your handle is correct and complete any on-screen challenges.
+- API errors/rate limits: Re-run after a short wait. The script spaces API calls to be polite.
+- Fonts on Linux: The PDF uses DejaVu Sans when available; install `fonts-dejavu` (Debian/Ubuntu) for best results.
 
-This script is for educational and personal use. Please be mindful of the Codeforces terms of service and do not spam their servers with requests.
+This project is for educational/personal use. Please respect Codeforces' Terms of Service and avoid excessive requests.
